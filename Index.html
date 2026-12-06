@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme" />
+  <title>AgendaPulse</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    body.theme-blue {
+      --bg: #071326;
+      --surface: #0d1f3c;
+      --surface-alt: #132a4f;
+      --text: #f8fafc;
+      --text-muted: #93c5fd;
+      --border: #1e3a6e;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --danger: #f87171;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-alert-on {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Card Form */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 12px;
+      font-size: 1rem;
+      margin-top: 4px;
+    }
+
+    /* Sync Bar */
+    .sync-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item.overdue {
+      border-left: 4px solid var(--danger);
+    }
+
+    .task-item.done {
+      opacity: 0.58;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag-overdue {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .reprog-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .reprog-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-check {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px 6px;
+    }
+
+    .btn-del:hover {
+      color: var(--danger);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal h3 {
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .code-box {
+      background: var(--surface-alt);
+      border: 1px dashed var(--primary);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 14px;
+      user-select: all;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>AgendaPulse</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="btn-theme" onclick="toggleTheme()">🔵 Azul / ⚪ Blanco</button>
+        <button class="btn" id="btn-alert" onclick="toggleAlerts()">🔔 Alertas: OFF</button>
+        <button class="btn" onclick="openSyncModal()">🔄 Sincronizar</button>
+        <button class="btn btn-primary" onclick="downloadApp()">⬇️ Descargar</button>
+      </div>
+    </header>
+
+    <!-- Formulario directo -->
+    <div class="card">
+      <form id="task-form" class="form-grid" onsubmit="addTask(event)">
+        <div>
+          <label for="title">Acción o Título</label>
+          <input type="text" id="title" placeholder="Ej: Llamar cliente, revisar presupuesto..." required />
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label for="date">Fecha</label>
+            <input type="date" id="date" required />
+          </div>
+          <div>
+            <label for="time">Hora</label>
+            <input type="time" id="time" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary submit-btn">+ Guardar Recordatorio</button>
+      </form>
+    </div>
+
+    <!-- Estado de sincronización -->
+    <div class="sync-status">
+      <div class="sync-badge">
+        <span class="dot-live"></span>
+        <span id="sync-label">Espacio: Local</span>
+      </div>
+      <span id="sync-feedback"></span>
+    </div>
+
+    <!-- Lista de eventos -->
+    <div id="task-list" class="task-list"></div>
+  </div>
+
+  <!-- Modal Sincronización -->
+  <div class="modal-backdrop" id="sync-modal">
+    <div class="modal">
+      <h3>Sincronizar PC y Celular</h3>
+      <p>Usa el mismo código en tu PC y en tu celular para compartir tus recordatorios en tiempo real.</p>
+      <label>Tu Código Actual</label>
+      <div class="code-box" id="current-sync-code">AP-0000</div>
+      <label for="input-sync-code">O pega un código de otro dispositivo</label>
+      <input type="text" id="input-sync-code" placeholder="Ej: AP-4829" style="text-transform: uppercase;" />
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('sync-modal')">Cerrar</button>
+        <button class="btn btn-primary" onclick="applySyncCode()">Conectar Código</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reprogramar Manual -->
+  <div class="modal-backdrop" id="resched-modal">
+    <div class="modal">
+      <h3>Reprogramar Acción</h3>
+      <p id="resched-title" style="font-weight: 700; color: var(--text);"></p>
+      <div class="form-grid">
+        <div>
+          <label for="resched-date">Nueva Fecha</label>
+          <input type="date" id="resched-date" />
+        </div>
+        <div>
+          <label for="resched-time">Nueva Hora</label>
+          <input type="time" id="resched-time" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('resched-modal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveManualReschedule()">Guardar Cambio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Alerta Activa -->
+  <div class="modal-backdrop" id="alarm-modal">
+    <div class="modal">
+      <h3>⏰ ¡Recordatorio!</h3>
+      <p id="alarm-text" style="font-size: 1.15rem; font-weight: 800; color: var(--text);"></p>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button class="btn" onclick="snoozeAlarm(15)">Posponer +15m</button>
+        <button class="btn btn-primary" onclick="dismissAlarm()">✓ Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Estado global
+    let tasks = [];
+    let syncCode = localStorage.getItem('ap_sync_code') || ('AP-' + Math.floor(1000 + Math.random() * 9000));
+    let alertsEnabled = localStorage.getItem('ap_alerts') === 'true';
+    let currentTheme = localStorage.getItem('ap_theme') || 'white';
+    let editingTaskId = null;
+    let activeAlarmTaskId = null;
+    let syncTimer = null;
+
+    localStorage.setItem('ap_sync_code', syncCode);
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      setDefaultDateTime();
+      applyTheme(currentTheme);
+      updateAlertButton();
+      document.getElementById('current-sync-code').textContent = syncCode;
+      document.getElementById('sync-label').textContent = 'Código: ' + syncCode;
+
+      const localData = localStorage.getItem('ap_tasks_' + syncCode);
+      if (localData) {
+        try { tasks = JSON.parse(localData); } catch (e) { tasks = []; }
+      }
+      renderTasks();
+      pullFromCloud();
+      syncTimer = setInterval(pullFromCloud, 12000);
+      setInterval(checkAlarms, 5000);
+    });
+
+    function setDefaultDateTime() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() + 15);
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('date').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('time').value = `${hh}:${min}`;
+    }
+
+    // Tema Blanco / Azul
+    function toggleTheme() {
+      currentTheme = currentTheme === 'white' ? 'blue' : 'white';
+      localStorage.setItem('ap_theme', currentTheme);
+      applyTheme(currentTheme);
+    }
+
+    function applyTheme(theme) {
+      const btn = document.getElementById('btn-theme');
+      const meta = document.getElementById('meta-theme');
+      if (theme === 'blue') {
+        document.body.classList.add('theme-blue');
+        btn.textContent = '⚪ Ver en Blanco';
+        meta.setAttribute('content', '#071326');
+      } else {
+        document.body.classList.remove('theme-blue');
+        btn.textContent = '🔵 Ver en Azul';
+        meta.setAttribute('content', '#f8fafc');
+      }
+    }
+
+    // Alertas y Sonido
+    function toggleAlerts() {
+      alertsEnabled = !alertsEnabled;
+      localStorage.setItem('ap_alerts', alertsEnabled);
+      updateAlertButton();
+      if (alertsEnabled) {
+        playBeep();
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+      }
+    }
+
+    function updateAlertButton() {
+      const btn = document.getElementById('btn-alert');
+      if (alertsEnabled) {
+        btn.textContent = '🔔 Alertas: ON';
+        btn.classList.add('btn-alert-on');
+      } else {
+        btn.textContent = '🔕 Alertas: OFF';
+        btn.classList.remove('btn-alert-on');
+      }
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function checkAlarms() {
+      if (!alertsEnabled || activeAlarmTaskId) return;
+      const now = new Date();
+      for (const t of tasks) {
+        if (t.done || t.alerted) continue;
+        const target = new Date(`${t.date}T${t.time}:00`);
+        if (now >= target) {
+          t.alerted = true;
+          activeAlarmTaskId = t.id;
+          saveAll();
+          renderTasks();
+          triggerAlarmUI(t);
+          break;
+        }
+      }
+    }
+
+    function triggerAlarmUI(task) {
+      playBeep();
+      document.getElementById('alarm-text').textContent = `${task.title} (${task.time})`;
+      document.getElementById('alarm-modal').classList.add('active');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('⏰ AgendaPulse', { body: task.title });
+      }
+    }
+
+    function snoozeAlarm(mins) {
+      if (activeAlarmTaskId) {
+        quickReschedule(activeAlarmTaskId, mins);
+      }
+      activeAlarmTaskId = null;
+      closeModal('alarm-modal');
+    }
+
+    function dismissAlarm() {
+      if (activeAlarmTaskId) {
+        toggleDone(activeAlarmTaskId);
+      }
+      activeAlarmTaskId = null;
+      closeModal('alarm-modal');
+    }
+
+    // CRUD y Reprogramación
+    function addTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const date = document.getElementById('date').value;
+      const time = document.getElementById('time').value;
+      if (!title || !date || !time) return;
+
+      tasks.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        title,
+        date,
+        time,
+        done: false,
+        alerted: false,
+        updatedAt: Date.now()
+      });
+
+      document.getElementById('title').value = '';
+      saveAll();
+      renderTasks();
+    }
+
+    function toggleDone(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      t.updatedAt = Date.now();
+      saveAll();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(x => x.id !== id);
+      saveAll();
+      renderTasks();
+    }
+
+    function quickReschedule(id, addMinutes) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      const base = new Date(`${t.date}T${t.time}:00`);
+      const now = new Date();
+      const ref = base < now ? now : base;
+      ref.setMinutes(ref.getMinutes() + addMinutes);
+
+      t.date = `${ref.getFullYear()}-${String(ref.getMonth() + 1).padStart(2, '0')}-${String(ref.getDate()).padStart(2, '0')}`;
+      t.time = `${String(ref.getHours()).padStart(2, '0')}:${String(ref.getMinutes()).padStart(2, '0')}`;
+      t.done = false;
+      t.alerted = false;
+      t.updatedAt = Date.now();
+      saveAll();
+      renderTasks();
+    }
+
+    function openManualReschedule(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      editingTaskId = id;
+      document.getElementById('resched-title').textContent = t.title;
+      document.getElementById('resched-date').value = t.date;
+      document.getElementById('resched-time').value = t.time;
+      document.getElementById('resched-modal').classList.add('active');
+    }
+
+    function saveManualReschedule() {
+      const t = tasks.find(x => x.id === editingTaskId);
+      if (t) {
+        const d = document.getElementById('resched-date').value;
+        const tm = document.getElementById('resched-time').value;
+        if (d && tm) {
+          t.date = d;
+          t.time = tm;
+          t.done = false;
+          t.alerted = false;
+          t.updatedAt = Date.now();
+          saveAll();
+          renderTasks();
+        }
+      }
+      closeModal('resched-modal');
+    }
+
+    // Renderizado
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      if (!tasks.length) {
+        list.innerHTML = '<div class="empty-state">No hay recordatorios pendientes.<br>Agrega una acción arriba con fecha y hora.</div>';
+        return;
+      }
+
+      const sorted = [...tasks].sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`);
+      });
+
+      const now = new Date();
+      list.innerHTML = sorted.map(t => {
+        const dt = new Date(`${t.date}T${t.time}:00`);
+        const isOverdue = !t.done && dt < now;
+        const dateParts = t.date.split('-');
+        const dateFormatted = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+
+        return `
+          <div class="task-item ${isOverdue ? 'overdue' : ''} ${t.done ? 'done' : ''}">
+            <div class="task-top">
+              <div>
+                <div class="task-title">${escapeHtml(t.title)}</div>
+                <div class="task-meta">
+                  <span>📅 ${dateFormatted}</span>
+                  <span>🕒 ${t.time}</span>
+                  ${isOverdue ? '<span class="tag-overdue">Vencido</span>' : ''}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button class="btn-check" onclick="toggleDone('${t.id}')">${t.done ? '↩ Reabrir' : '✓ Listo'}</button>
+                <button class="btn-del" onclick="deleteTask('${t.id}')" title="Eliminar">✕</button>
+              </div>
+            </div>
+            <div class="reprog-bar">
+              <span class="reprog-label">Reprogramar:</span>
+              <button class="btn-mini" onclick="quickReschedule('${t.id}', 15)">+15m</button>
+              <button class="btn-mini" onclick="quickReschedule('${t.id}', 60)">+1h</button>
+              <button class="btn-mini" onclick="quickReschedule('${t.id}', 1440)">Mañana</button>
+              <button class="btn-mini" onclick="openManualReschedule('${t.id}')">📅 Elegir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Sincronización en la nube (ntfy / kv público ligero sin registro)
+    function getTopicUrl() {
+      return 'https://ntfy.sh/agendapulse_sync_' + syncCode.toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    async function saveAll() {
+      localStorage.setItem('ap_tasks_' + syncCode, JSON.stringify(tasks));
+      try {
+        document.getElementById('sync-feedback').textContent = 'Guardando...';
+        await fetch(getTopicUrl(), {
+          method: 'POST',
+          body: JSON.stringify({ updatedAt: Date.now(), tasks })
+        });
+        document.getElementById('sync-feedback').textContent = 'Sincronizado ✓';
+      } catch (e) {
+        document.getElementById('sync-feedback').textContent = 'Guardado local';
+      }
+    }
+
+    async function pullFromCloud() {
+      try {
+        const res = await fetch(getTopicUrl() + '/json?poll=1&since=24h');
+        if (!res.ok) return;
+        const text = await res.text();
+        const lines = text.trim().split('\n').filter(Boolean);
+        if (!lines.length) return;
+        const lastMsg = JSON.parse(lines[lines.length - 1]);
+        if (lastMsg && lastMsg.message) {
+          const payload = JSON.parse(lastMsg.message);
+          if (payload && Array.isArray(payload.tasks)) {
+            const localStr = JSON.stringify(tasks);
+            const remoteStr = JSON.stringify(payload.tasks);
+            if (localStr !== remoteStr) {
+              tasks = payload.tasks;
+              localStorage.setItem('ap_tasks_' + syncCode, remoteStr);
+              renderTasks();
+              document.getElementById('sync-feedback').textContent = 'Actualizado ✓';
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function openSyncModal() {
+      document.getElementById('current-sync-code').textContent = syncCode;
+      document.getElementById('input-sync-code').value = '';
+      document.getElementById('sync-modal').classList.add('active');
+    }
+
+    function applySyncCode() {
+      const val = document.getElementById('input-sync-code').value.trim().toUpperCase();
+      if (val.length >= 3) {
+        syncCode = val;
+        localStorage.setItem('ap_sync_code', syncCode);
+        document.getElementById('sync-label').textContent = 'Código: ' + syncCode;
+        const cached = localStorage.getItem('ap_tasks_' + syncCode);
+        tasks = cached ? JSON.parse(cached) : [];
+        renderTasks();
+        pullFromCloud();
+      }
+      closeModal('sync-modal');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Descarga directa del HTML autónomo
+    function downloadApp() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'AgendaPulse.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
